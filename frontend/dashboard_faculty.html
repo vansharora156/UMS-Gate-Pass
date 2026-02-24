@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard - UMS Gate Pass</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/config.js?v=3"></script>
+    <script src="js/dashboard_faculty_v2.js?v=3"></script>
+    <link rel="stylesheet" href="css/sidebar.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="background-animate"></div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-chalkboard-teacher fa-2x" style="color: var(--primary-color);"></i>
+                <span class="sidebar-brand">UMS Faculty</span>
+            </div>
+
+            <ul class="nav-links">
+                <li class="nav-item">
+                    <a class="nav-link active" data-view="approvals">
+                        <i class="fas fa-check-double"></i> Approvals
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-view="analytics">
+                        <i class="fas fa-chart-pie"></i> Analytics
+                    </a>
+                </li>
+                <!-- Future features -->
+                <li class="nav-item">
+                    <a class="nav-link" data-view="history">
+                        <i class="fas fa-history"></i> History
+                    </a>
+                </li>
+            </ul>
+
+            <div class="user-profile-mini">
+                <div class="user-avatar" style="background: linear-gradient(135deg, #FF6B6B 0%, #EE5D5D 100%);">F</div>
+                <div>
+                    <div style="font-weight: 600; font-size: 0.9rem;">Faculty</div>
+                    <div style="font-size: 0.75rem; color: #718096; cursor: pointer;" onclick="logout()">Logout <i
+                            class="fas fa-sign-out-alt"></i></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- View: Approvals -->
+            <div id="view-approvals" class="view-section active">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h1>Pending Approvals</h1>
+                    <button class="ripple-target" onclick="loadRequests('PENDING')"
+                        style="width: auto; padding: 8px 15px; font-size: 0.9rem;">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+
+                <div id="requestsList"
+                    style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+                    <div style="grid-column: 1/-1; text-align: center; color: #718096;">
+                        <p>Loading pending requests...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Analytics -->
+            <div id="view-analytics" class="view-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h1><i class="fas fa-chart-pie" style="color: var(--primary-color);"></i> Analytics Dashboard</h1>
+                    <button class="ripple-target" onclick="loadAnalytics()"
+                        style="width: auto; padding: 8px 15px; font-size: 0.9rem;">
+                        <i class="fas fa-sync"></i> Refresh Data
+                    </button>
+                </div>
+
+                <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 2rem;">
+                    <div class="stat-card">
+                        <div class="stat-icon"
+                            style="background: rgba(79, 172, 254, 0.1); color: var(--primary-color);">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="ana-total">0</h3>
+                            <p>Total Passes</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(72, 187, 120, 0.1); color: #48bb78;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="ana-approved">0</h3>
+                            <p>Approved</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(246, 173, 85, 0.1); color: #ed8936;">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="ana-pending">0</h3>
+                            <p>Pending</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                    <div class="glass-panel"
+                        style="padding: 1.5rem; background: white; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <h3 style="margin-bottom: 1rem; color: #4a5568;">Pass Status Distribution</h3>
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                    <div class="glass-panel"
+                        style="padding: 1.5rem; background: white; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <h3 style="margin-bottom: 1rem; color: #4a5568;">Pass Types</h3>
+                        <canvas id="typeChart"></canvas>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                    <div class="glass-panel"
+                        style="padding: 1.5rem; background: white; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <h3 style="margin-bottom: 1rem; color: #4a5568;">Requests over Last 7 Days</h3>
+                        <canvas id="dailyChart"></canvas>
+                    </div>
+                    <div class="glass-panel"
+                        style="padding: 1.5rem; background: white; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <h3 style="margin-bottom: 1rem; color: #4a5568;">Approval Outcome</h3>
+                        <canvas id="outcomeChart"></canvas>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem;">
+                    <div class="glass-panel"
+                        style="padding: 1.5rem; background: white; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <h3 style="margin-bottom: 1rem; color: #4a5568;">Leave Reasons Analysis</h3>
+                        <canvas id="reasonChart"></canvas>
+                    </div>
+                    <div class="glass-panel"
+                        style="padding: 1.5rem; background: white; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <h3 style="margin-bottom: 1rem; color: #4a5568;">Rejection Remarks</h3>
+                        <canvas id="rejectionChart"></canvas>
+                    </div>
+                    <div class="glass-panel"
+                        style="padding: 1.5rem; background: white; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <h3 style="margin-bottom: 1rem; color: #4a5568;">Frequent Flyers (Top Students)</h3>
+                        <canvas id="studentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: History -->
+            <div id="view-history" class="view-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h1><i class="fas fa-history" style="color: var(--primary-color);"></i> Pass History</h1>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="ripple-target" onclick="exportToCSV()"
+                            style="width: auto; background: #2b6cb0; color: white; padding: 8px 15px; font-size: 0.9rem;">
+                            <i class="fas fa-file-export"></i> Export CSV
+                        </button>
+                        <button class="ripple-target" onclick="loadRequests()"
+                            style="width: auto; padding: 8px 15px; font-size: 0.9rem;">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Toolbar -->
+                <div class="glass-panel"
+                    style="padding: 1.5rem; margin-bottom: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; background: white; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <div style="flex: 1; min-width: 200px; position: relative;">
+                        <i class="fas fa-search"
+                            style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #a0aec0;"></i>
+                        <input type="text" id="searchInput" placeholder="Search Student ID or Reason..."
+                            onkeyup="filterRequests()"
+                            style="width: 100%; padding: 10px 10px 10px 40px; border-radius: 8px; border: 1px solid #e2e8f0; outline: none; transition: all 0.3s;">
+                    </div>
+                    <div style="min-width: 150px;">
+                        <select id="statusFilter" onchange="filterRequests()"
+                            style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; outline: none;">
+                            <option value="ALL">All Statuses</option>
+                            <option value="APPROVED">Approved</option>
+                            <option value="PENDING">Pending</option>
+                            <option value="REJECTED">Rejected</option>
+                        </select>
+                    </div>
+                    <div style="min-width: 150px;">
+                        <select id="typeFilter" onchange="filterRequests()"
+                            style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; outline: none;">
+                            <option value="ALL">All Types</option>
+                            <option value="DAY_PASS">Day Pass</option>
+                            <option value="NIGHT_PASS">Night Pass</option>
+                            <option value="EMERGENCY_PASS">Emergency</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Data Table -->
+                <div class="glass-panel"
+                    style="overflow-x: auto; padding: 0; background: white; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <table class="interactive-table" style="width: 100%; border-collapse: collapse;">
+                        <thead style="background: #f7fafc; border-bottom: 1px solid #e2e8f0;">
+                            <tr>
+                                <th style="padding: 15px; text-align: left; color: #4a5568; font-weight: 600;">ID</th>
+                                <th style="padding: 15px; text-align: left; color: #4a5568; font-weight: 600;">Student
+                                    ID</th>
+                                <th style="padding: 15px; text-align: left; color: #4a5568; font-weight: 600;">Type</th>
+                                <th style="padding: 15px; text-align: left; color: #4a5568; font-weight: 600;">Reason
+                                </th>
+                                <th style="padding: 15px; text-align: left; color: #4a5568; font-weight: 600;">Dates
+                                </th>
+                                <th style="padding: 15px; text-align: left; color: #4a5568; font-weight: 600;">Status
+                                </th>
+                                <th style="padding: 15px; text-align: left; color: #4a5568; font-weight: 600;">Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyList">
+                            <!-- Rows injected here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="noResults" style="text-align: center; padding: 2rem; display: none; color: #718096;">
+                    No passes found matching your filters.
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - UMS Gate Pass</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body>
+    <div class="background-animate"></div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-university fa-2x" style="color: var(--primary-color);"></i>
+                <span class="sidebar-brand">UMS Pass</span>
+            </div>
+
+            <ul class="nav-links">
+                <li class="nav-item">
+                    <a class="nav-link active" data-view="dashboard">
+                        <i class="fas fa-th-large"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-view="request">
+                        <i class="fas fa-plus-circle"></i> Request Pass
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-view="history">
+                        <i class="fas fa-history"></i> History
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-view="profile">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                </li>
+            </ul>
+
+            <div class="user-profile-mini">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div>
+                    <div style="font-weight: 600; font-size: 0.9rem;" id="userName">Student</div>
+                    <div style="font-size: 0.75rem; color: #718096; cursor: pointer;" onclick="logout()">Logout <i
+                            class="fas fa-sign-out-alt"></i></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- View: Dashboard (Overview) -->
+            <div id="view-dashboard" class="view-section active">
+                <h1 style="margin-bottom: 2rem;">Overview</h1>
+                <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                    <div class="stat-card">
+                        <div class="stat-icon"
+                            style="background: rgba(79, 172, 254, 0.1); color: var(--primary-color);">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalPasses">0</h3>
+                            <p>Total Passes</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(72, 187, 120, 0.1); color: #48bb78;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="approvedPasses">0</h3>
+                            <p>Approved</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(102, 126, 234, 0.1); color: #667eea;">
+                            <i class="fas fa-sun"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="dayLeavesLeft">0/0</h3>
+                            <p>Day Leaves Left</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(111, 66, 193, 0.1); color: #6f42c1;">
+                            <i class="fas fa-moon"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="nightLeavesLeft">0/0</h3>
+                            <p>Night Leaves Left</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h2 style="margin-bottom: 1rem;">Recent Activity</h2>
+                <div id="recentActivityList">
+                    <!-- Recent items injected via JS -->
+                    <p style="color: #718096;">Loading activity...</p>
+                </div>
+            </div>
+
+            <!-- View: Request Pass -->
+            <div id="view-request" class="view-section">
+                <h1 style="margin-bottom: 2rem;">Request New Pass</h1>
+                <div class="pass-card"
+                    style="background: white; flex-direction: column; align-items: stretch; max-width: 600px;">
+                    <form id="passForm">
+                        <div class="form-group">
+                            <label>Pass Type</label>
+                            <div style="position: relative;">
+                                <i class="fas fa-ticket-alt input-icon" style="top: 12px;"></i>
+                                <select id="passType" required style="padding-left: 45px;">
+                                    <option value="DAY_PASS">Day Pass (Return same day)</option>
+                                    <option value="NIGHT_PASS">Night Pass (Return next day)</option>
+                                    <option value="EMERGENCY_PASS">Emergency Pass</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Reason</label>
+                            <div style="position: relative;">
+                                <i class="fas fa-comment-alt input-icon" style="top: 12px;"></i>
+                                <input type="text" id="reason" required placeholder="e.g. Medical, Errands">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>From</label>
+                            <input type="datetime-local" id="fromTime" required style="padding-left: 15px;">
+                        </div>
+                        <div class="form-group">
+                            <label>Expected Return</label>
+                            <input type="datetime-local" id="returnTime" required style="padding-left: 15px;">
+                        </div>
+                        <button type="submit" class="ripple-target">
+                            Submit Request <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- View: History -->
+            <div id="view-history" class="view-section">
+                <h1 style="margin-bottom: 2rem;">Pass History</h1>
+                <div id="passesList" style="display: grid; gap: 1rem;">
+                    <!-- Full list injected here -->
+                </div>
+            </div>
+
+            <!-- View: Profile -->
+            <div id="view-profile" class="view-section">
+                <h1 style="margin-bottom: 2rem;">My Profile</h1>
+                <div class="pass-card" style="background: white; display: block;">
+                    <div style="text-align: center; margin-bottom: 2rem;">
+                        <div
+                            style="width: 100px; height: 100px; border-radius: 50%; background: #e2e8f0; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #718096;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h2 id="profileName">Student Name</h2>
+                        <p id="profileEmail" style="color: #718096;">student@example.com</p>
+                    </div>
+                    <div
+                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; border-top: 1px solid #eee; padding-top: 2rem;">
+                        <div>
+                            <label style="font-weight: 600; color: #4a5568;">Role</label>
+                            <p id="profileRole">STUDENT</p>
+                        </div>
+                        <div>
+                            <label style="font-weight: 600; color: #4a5568;">Status</label>
+                            <p style="color: green; font-weight: 600;">Active</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- QR Modal -->
+    <div id="qrModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 style="margin-bottom: 1rem;">Gate Pass QR Code</h2>
+            <div id="qrCodeContainer" style="margin:20px auto; display: flex; justify-content: center;"></div>
+            <p style="color: #718096;">Scan this at the security gate for entry/exit.</p>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/dashboard_student.js"></script>
+</body>
+
+</html>
