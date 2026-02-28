@@ -463,6 +463,9 @@ function renderRequestTable(requests) {
             <td style="padding: 15px;">
                 <span class="status-${req.status.toLowerCase()}">${req.status}</span>
             </td>
+            <td style="padding: 15px; font-size: 0.85rem; color: #718096; max-width: 150px;">
+                ${req.remarks || '<span style="color: #cbd5e0;">No remarks</span>'}
+            </td>
             <td style="padding: 15px;">
                 ${req.status === 'APPROVED' ?
             `<button onclick="showQR(${req.pass_id})" style="background: none; border: none; color: #4299e1; cursor: pointer; font-size: 1.1rem;" title="View QR">
@@ -483,7 +486,7 @@ function exportToCSV() {
     }
 
     // Header
-    let csv = "Pass ID,Student ID,Type,Reason,From,To,Status\n";
+    let csv = "Pass ID,Student ID,Type,Reason,From,To,Status,Remarks\n";
 
     // Filter rows based on current view
     const searchInput = document.getElementById('searchInput');
@@ -512,7 +515,8 @@ function exportToCSV() {
             `"${req.reason.replace(/"/g, '""')}"`, // Escape quotes
             new Date(req.from_datetime).toISOString(),
             new Date(req.expected_return).toISOString(),
-            req.status
+            req.status,
+            `"${(req.remarks || "").replace(/"/g, '""')}"`
         ];
         csv += row.join(",") + "\n";
     });

@@ -21,13 +21,27 @@ def apply_for_pass(
         )
 
     # Policy Check: No Day Pass after 7 PM (19:00)
-    # Since we are on a Indian user's system, let's assume they want IST (UTC+5:30)
+    # Since we are on a Indian user's system (IST), we handle time checks carefully.
+    
+    # Get current IST time
     ist_now = datetime.utcnow() + timedelta(hours=5, minutes=30)
     
+    # For return time, the frontend sends the local time selected by the student.
+    # We should treat the incoming hours directly as the "intended" local hours.
+    local_return_hour = pass_data.expected_return.hour
+    
+    # Check 1: Current Application Time (Is it already evening?)
     if pass_data.pass_type == "DAY_PASS" and ist_now.hour >= 19:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Day Passes are not allowed after 7 PM. Please apply for a Night Pass."
+            detail="It is currently after 7 PM. You cannot apply for a Day Pass now. please request a Night Pass."
+        )
+    
+    # Check 2: Planned Return Time (Is the planned return after 7 PM?)
+    if pass_data.pass_type == "DAY_PASS" and local_return_hour >= 19:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A Day Pass requires returning to campus BEFORE 7 PM. If you plan to return late, please request a Night Pass."
         )
     
     new_pass = models.GatePassRequest(

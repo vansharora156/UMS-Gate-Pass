@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Dashboard - UMS Gate Pass</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <!-- QR Scanner Lib -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+
+<body>
+    <div class="background-animate"></div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-shield-alt fa-2x" style="color: var(--primary-color);"></i>
+                <span class="sidebar-brand">UMS Security</span>
+            </div>
+
+            <ul class="nav-links">
+                <li class="nav-item">
+                    <a class="nav-link active" data-view="scanner">
+                        <i class="fas fa-qrcode"></i> QR Scanner
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-view="logs">
+                        <i class="fas fa-list"></i> Scan Logs
+                    </a>
+                </li>
+            </ul>
+
+            <div class="user-profile-mini">
+                <div class="user-avatar" style="background: #4a5568;">S</div>
+                <div>
+                    <div style="font-weight: 600; font-size: 0.9rem;" id="userName">Security</div>
+                    <div style="font-size: 0.75rem; color: #718096; cursor: pointer;" onclick="logout()">Logout <i
+                            class="fas fa-sign-out-alt"></i></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- View: Scanner -->
+            <div id="view-scanner" class="view-section active">
+                <h1 style="margin-bottom: 2rem;">Scan Gate Pass</h1>
+
+                <div class="glass-panel" style="max-width: 600px; margin: 0 auto; padding: 2rem; text-align: center;">
+                    <div id="reader"
+                        style="width: 100%; border-radius: 12px; overflow: hidden; border: none !important;"></div>
+                    <div id="scan-result" style="margin-top: 2rem; display: none;">
+                        <div id="result-alert" class="glass-panel" style="padding: 1.5rem; border-radius: 12px;">
+                            <h2 id="student-name" style="margin-bottom: 0.5rem;">Student Name</h2>
+                            <p id="pass-details" style="color: #4a5568; margin-bottom: 1rem;">Pass Type | Reason</p>
+                            <div id="scan-status-badge"
+                                style="display: inline-block; padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 1.1rem;">
+                                EXIT LOGGED
+                            </div>
+                        </div>
+                        <button class="ripple-target" onclick="resetScanner()"
+                            style="margin-top: 1.5rem; width: auto; padding: 10px 25px;">
+                            Scan Next
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Logs -->
+            <div id="view-logs" class="view-section">
+                <h1 style="margin-bottom: 2rem;">Recent Scans</h1>
+                <div class="glass-panel" style="overflow-x: auto; padding: 0;">
+                    <table class="interactive-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Student</th>
+                                <th>Type</th>
+                                <th>Direction</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scanLogsList">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/ui-utils.js"></script>
+    <script src="js/dashboard_security.js"></script>
+</body>
+
+</html>

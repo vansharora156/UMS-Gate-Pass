@@ -189,6 +189,19 @@ function setupRequestForm(token) {
         const fromTime = document.getElementById("fromTime").value;
         const returnTime = document.getElementById("returnTime").value;
 
+        // Frontend Policy Validation
+        if (passType === "DAY_PASS") {
+            const retDate = new Date(returnTime);
+            if (retDate.getHours() >= 19) {
+                if (typeof ui !== 'undefined') {
+                    ui.showToast("Day Passes must return by 7 PM. Please select Night Pass instead.", "error");
+                } else {
+                    alert("Day Passes must return by 7 PM.");
+                }
+                return;
+            }
+        }
+
         try {
             const response = await fetch(`${API_URL}/gate-passes/`, {
                 method: "POST",

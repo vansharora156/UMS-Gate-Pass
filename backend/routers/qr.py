@@ -16,27 +16,65 @@ def generate_qr(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
 ):
-    # 1. Fetch pass
     gate_pass = db.query(models.GatePassRequest).filter(models.GatePassRequest.pass_id == pass_id).first()
     
     if not gate_pass:
         raise HTTPException(status_code=404, detail="Pass not found")
         
-    # 2. Verify ownership (unless faculty/admin scanning it, but this endpoint is for generating/viewing)
-    # Only the student who owns it should be able to generate/view it? 
-    # Or maybe faculty can view it too? For now, restrict to owner or admin.
     if current_user.role == "STUDENT" and gate_pass.student_id != current_user.user_id:
         raise HTTPException(status_code=403, detail="Not authorized to view this pass QR")
         
-    # 3. Verify status
     if gate_pass.status != "APPROVED":
         raise HTTPException(status_code=400, detail="Cannot generate QR for non-approved pass")
         
-    # 4. Generate QR Content
-    # Format: UMS-PASS:<PASS_ID>:<STUDENT_ID>:<TIMESTAMP_OR_HASH>
-    # Simple version for now
     qr_content = f"UMS-PASS:{gate_pass.pass_id}:{gate_pass.student_id}:APPROVED"
-    
-    # Return as a string. FastAPI will serialize it to a JSON string.
-    # Frontend response.json() will decode it to the actual string.
     return qr_content
+
+@router.post("/scan")
+def scan_qr(
+    qr_data: str,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
+):
+    user_role = current_user.role.strip().upper() if current_user.role else ""
+    if user_role != "SECURITY":
+         raise HTTPException(status_code=403, detail="Only security can scan passes")
+
+    parts = qr_data.split(":")
+    if len(parts) < 2 or parts[0] != "UMS-PASS":
+        raise HTTPException(status_code=400, detail="Invalid QR Code Format")
+    
+    try:
+        pass_id = int(parts[1])
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid Pass ID in QR")
+    
+    gate_pass = db.query(models.GatePassRequest).filter(models.GatePassRequest.pass_id == pass_id).first()
+    if not gate_pass:
+        raise HTTPException(status_code=404, detail="Pass not found in system")
+    
+    if gate_pass.status != "APPROVED":
+        raise HTTPException(status_code=400, detail=f"Pass is {gate_pass.status}, not APPROVED")
+
+    previous_logs = db.query(models.GateSecurityLog).filter(models.GateSecurityLog.pass_id == pass_id).all()
+    scan_type = "EXIT" if len(previous_logs) % 2 == 0 else "ENTRY"
+    
+    new_log = models.GateSecurityLog(
+        pass_id=pass_id,
+        security_id=current_user.user_id,
+        scan_type=scan_type,
+        gate_location="Main Gate"
+    )
+    
+    db.add(new_log)
+    db.commit()
+    
+    student = db.query(models.User).filter(models.User.user_id == gate_pass.student_id).first()
+    
+    return {
+        "status": "SUCCESS",
+        "type": scan_type,
+        "student_name": student.full_name if student else "Unknown",
+        "pass_type": gate_pass.pass_type,
+        "reason": gate_pass.reason
+    }

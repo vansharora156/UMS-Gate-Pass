@@ -65,23 +65,21 @@ def setup_database():
             count = cur.fetchone()[0]
             if count == 0:
                 print("Seeding initial users...")
-                # Hash for 'vansharora' (using bcrypt)
-                # Generated via python -c "import bcrypt; print(bcrypt.hashpw(b'vansharora', bcrypt.gensalt()).decode())"
-                hashed_pw = "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxwKc.6q.F.1W.W.1W.W.1W.W.1W" # THIS WAS THE OLD ONE.
-                # I should update this if I want fresh installs to use vansharora.
-                # However, since I just ran update_passwords, existing users are fine.
-                # Let's put a placeholder or just note it. Actually, I'll update it to a generic hash for vansharora if I knew one, 
-                # but without running bcrypt I can't generate it deterministically here.
-                # I'll rely on the update_passwords script for now or just skip updating this file with a specific hash 
-                # unless I capture the output of the previous command.
+                # Hash for 'vansharora'
+                hashed_pw = "$2b$12$BBEvghritJNNUCosHn4CH.ZbihiAWsSo6JlrQxMK0t9vnQ0D2NMZ"
                 
-                # I'll leave the old hash comment but clarify passwords should be updated.
-                # Actually, I'll invoke the update function if I could.
+                users = [
+                    ('Student Test', 'student@test.com', '9876543210', 'STUDENT', hashed_pw),
+                    ('Faculty Test', 'faculty@test.com', '9876543211', 'FACULTY', hashed_pw),
+                    ('Security Test', 'security@test.com', '9876543212', 'SECURITY', hashed_pw),
+                    ('Admin User', 'admin@test.com', '9876543213', 'ADMIN', hashed_pw)
+                ]
                 
-                # Let's just create a new known hash for 'vansharora'.
-                # Since I can't easily get the output from the previous step (it was truncated), 
-                # I will run a tiny script to get the hash and then update this file in the next step.
-                pass
+                for u in users:
+                    cur.execute(
+                        "INSERT INTO users (full_name, email, phone, role, password_hash) VALUES (%s, %s, %s, %s, %s)",
+                        u
+                    )
                 
                 print("Seed data created successfully.")
             else:

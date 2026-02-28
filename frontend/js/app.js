@@ -2,9 +2,7 @@ const uijs = document.createElement('script');
 uijs.src = 'js/ui-utils.js';
 document.head.appendChild(uijs);
 
-const API_URL = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
-    ? `http://${window.location.hostname}:8000`
-    : "https://ums-gate-pass-backend.onrender.com";
+// API_URL is now provided by config.js loaded in the HTML
 
 document.addEventListener("DOMContentLoaded", () => {
     const loginForm = document.getElementById("loginForm");
